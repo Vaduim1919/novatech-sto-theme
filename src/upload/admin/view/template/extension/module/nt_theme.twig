@@ -1,0 +1,137 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="pull-right">
+        <button type="submit" form="form-nt-theme" class="btn btn-primary"><i class="fa fa-save"></i> {{ button_save }}</button>
+        <a href="{{ cancel }}" class="btn btn-default"><i class="fa fa-reply"></i> {{ button_cancel }}</a>
+      </div>
+      <h1>{{ heading_title }} <small>v{{ version }}</small></h1>
+      <ul class="breadcrumb">{% for b in breadcrumbs %}<li><a href="{{ b.href }}">{{ b.text }}</a></li>{% endfor %}</ul>
+    </div>
+  </div>
+  <div class="container-fluid">
+    {% if error_warning %}<div class="alert alert-danger"><i class="fa fa-exclamation-circle"></i> {{ error_warning }}</div>{% endif %}
+    {% if success %}<div class="alert alert-success"><i class="fa fa-check-circle"></i> {{ success }}</div>{% endif %}
+
+    <div class="panel panel-default">
+      <div class="panel-heading"><h3 class="panel-title">{{ t.text_theme_state }}</h3></div>
+      <div class="panel-body">
+        {% if active %}
+        <p class="text-success"><i class="fa fa-check-circle"></i> {{ t.text_theme_on }}</p>
+        <a href="{{ restore }}" class="btn btn-default">{{ t.button_restore }}</a>
+        {% else %}
+        <p>{{ t.text_theme_off }}</p>
+        <a href="{{ activate }}" class="btn btn-success btn-lg"><i class="fa fa-paint-brush"></i> {{ t.button_activate }}</a>
+        {% endif %}
+      </div>
+    </div>
+
+    <form action="{{ action }}" method="post" enctype="multipart/form-data" id="form-nt-theme" class="form-horizontal">
+      <ul class="nav nav-tabs">
+        <li class="active"><a href="#tab-general" data-toggle="tab">{{ t.tab_general }}</a></li>
+        <li><a href="#tab-home" data-toggle="tab">{{ t.tab_home }}</a></li>
+        <li><a href="#tab-seo" data-toggle="tab">{{ t.tab_seo }}</a></li>
+        <li><a href="#tab-update" data-toggle="tab">{{ t.tab_update }}</a></li>
+        <li><a href="#tab-callbacks" data-toggle="tab">{{ t.tab_callbacks }}{% if callbacks %} ({{ callbacks|length }}){% endif %}</a></li>
+      </ul>
+      <div class="tab-content">
+        <div class="tab-pane active" id="tab-general">
+          <div class="form-group"><label class="col-sm-3 control-label" for="nt-status">{{ t.entry_status }}</label><div class="col-sm-9">
+            <select name="module_nt_theme_status" id="nt-status" class="form-control"><option value="1"{% if v.status %} selected{% endif %}>{{ text_enabled }}</option><option value="0"{% if not v.status %} selected{% endif %}>{{ text_disabled }}</option></select></div></div>
+          <div class="form-group"><label class="col-sm-3 control-label" for="nt-phone">{{ t.entry_phone }}</label><div class="col-sm-9"><input type="text" name="module_nt_theme_phone" id="nt-phone" value="{{ v.phone }}" class="form-control"></div></div>
+          <div class="form-group"><label class="col-sm-3 control-label" for="nt-hours">{{ t.entry_hours }}</label><div class="col-sm-9"><input type="text" name="module_nt_theme_hours" id="nt-hours" value="{{ v.hours }}" class="form-control"></div></div>
+          <div class="form-group"><label class="col-sm-3 control-label" for="nt-address">{{ t.entry_address }}</label><div class="col-sm-9"><input type="text" name="module_nt_theme_address" id="nt-address" value="{{ v.address }}" class="form-control"></div></div>
+          <div class="form-group"><label class="col-sm-3 control-label" for="nt-viber">{{ t.entry_viber }}</label><div class="col-sm-9"><input type="text" name="module_nt_theme_viber" id="nt-viber" value="{{ v.viber }}" placeholder="viber://chat?number=%2B380968811833" class="form-control"></div></div>
+          <div class="form-group"><label class="col-sm-3 control-label" for="nt-telegram">{{ t.entry_telegram }}</label><div class="col-sm-9"><input type="text" name="module_nt_theme_telegram" id="nt-telegram" value="{{ v.telegram }}" placeholder="https://t.me/..." class="form-control"></div></div>
+          <div class="form-group"><label class="col-sm-3 control-label" for="nt-head">{{ t.entry_head_code }}</label><div class="col-sm-9"><textarea name="module_nt_theme_head_code" id="nt-head" rows="8" class="form-control" style="font-family:monospace">{{ v.head_code }}</textarea><p class="help-block">{{ t.help_head_code }}</p></div></div>
+        </div>
+
+        <div class="tab-pane" id="tab-home">
+          <h4>{{ t.text_slides }}</h4><p class="help-block">{{ t.help_slide }}</p>
+          {% for s in slides %}
+          <div class="well">
+            <div class="row">
+              <div class="col-sm-2 text-center">
+                <a href="" id="thumb-slide{{ loop.index0 }}" data-toggle="image" class="img-thumbnail"><img src="{{ s.thumb }}" alt="" data-placeholder="{{ placeholder }}"></a>
+                <input type="hidden" name="slides[{{ loop.index0 }}][image]" value="{{ s.image }}" id="input-slide{{ loop.index0 }}">
+                <p class="help-block small">{{ t.entry_slide_image }}</p>
+              </div>
+              <div class="col-sm-10">
+                <div class="row">
+                  <div class="col-sm-4"><label>{{ t.entry_slide_tag }}</label><input type="text" name="slides[{{ loop.index0 }}][tag]" value="{{ s.tag }}" class="form-control"></div>
+                  <div class="col-sm-8"><label>{{ t.entry_slide_title }}</label><input type="text" name="slides[{{ loop.index0 }}][title]" value="{{ s.title }}" class="form-control"></div>
+                </div>
+                <label style="margin-top:8px">{{ t.entry_slide_text }}</label><input type="text" name="slides[{{ loop.index0 }}][text]" value="{{ s.text }}" class="form-control">
+                <div class="row" style="margin-top:8px">
+                  <div class="col-sm-4"><label>{{ t.entry_slide_button }}</label><input type="text" name="slides[{{ loop.index0 }}][button]" value="{{ s.button }}" class="form-control"></div>
+                  <div class="col-sm-8"><label>{{ t.entry_slide_link }}</label><input type="text" name="slides[{{ loop.index0 }}][link]" value="{{ s.link }}" placeholder="https://novatech-sto.com.ua/avtoservis/podemniki-avtomobilnye/" class="form-control"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+          <div class="form-group"><label class="col-sm-3 control-label" for="nt-tiles">{{ t.entry_tiles }}</label><div class="col-sm-9"><input type="text" name="module_nt_theme_tiles" id="nt-tiles" value="{{ v.tiles }}" class="form-control"><p class="help-block">{{ t.help_tiles }}</p></div></div>
+          <div class="form-group"><label class="col-sm-3 control-label" for="nt-hits">{{ t.entry_hits }}</label><div class="col-sm-9"><input type="text" name="module_nt_theme_hits" id="nt-hits" value="{{ v.hits }}" class="form-control"><p class="help-block">{{ t.help_hits }}</p></div></div>
+          <div class="form-group"><label class="col-sm-3 control-label" for="nt-articles">{{ t.entry_articles }}</label><div class="col-sm-9"><input type="text" name="module_nt_theme_articles" id="nt-articles" value="{{ v.articles }}" class="form-control"><p class="help-block">{{ t.help_articles }}</p></div></div>
+        </div>
+
+        <div class="tab-pane" id="tab-seo">
+          <h4>Українська</h4>
+          <div class="form-group"><label class="col-sm-3 control-label">{{ t.entry_seo_title }}</label><div class="col-sm-9"><input type="text" name="module_nt_theme_seo_title_uk-ua" value="{{ v['seo_title_uk-ua'] }}" class="form-control"></div></div>
+          <div class="form-group"><label class="col-sm-3 control-label">{{ t.entry_seo_text }}</label><div class="col-sm-9"><textarea name="module_nt_theme_seo_text_uk-ua" rows="8" class="form-control">{{ v['seo_text_uk-ua'] }}</textarea></div></div>
+          <h4>Русский</h4>
+          <div class="form-group"><label class="col-sm-3 control-label">{{ t.entry_seo_title }}</label><div class="col-sm-9"><input type="text" name="module_nt_theme_seo_title_ru-ru" value="{{ v['seo_title_ru-ru'] }}" class="form-control"></div></div>
+          <div class="form-group"><label class="col-sm-3 control-label">{{ t.entry_seo_text }}</label><div class="col-sm-9"><textarea name="module_nt_theme_seo_text_ru-ru" rows="8" class="form-control">{{ v['seo_text_ru-ru'] }}</textarea></div></div>
+        </div>
+
+        <div class="tab-pane" id="tab-update">
+          <p><b>{{ t.text_version }}:</b> {{ version }}</p>
+          <p><button type="button" id="nt-check" class="btn btn-info"><i class="fa fa-refresh"></i> {{ t.button_check }}</button>
+             <button type="button" id="nt-update" class="btn btn-success" style="display:none"><i class="fa fa-download"></i> <span></span></button></p>
+          <div id="nt-upd-msg"></div>
+          <hr>
+          <div class="form-group"><label class="col-sm-3 control-label" for="nt-url">{{ t.entry_update_url }}</label><div class="col-sm-9"><input type="text" name="module_nt_theme_update_url" id="nt-url" value="{{ v.update_url }}" class="form-control"></div></div>
+          <h4>{{ t.text_backups }}</h4>
+          {% if backups %}<ul>{% for b in backups %}<li>v{{ b.version }} — {{ b.date }} <a href="{{ rollback }}&amp;backup={{ b.file|url_encode }}" class="btn btn-xs btn-warning">{{ t.button_rollback }}</a></li>{% endfor %}</ul>{% else %}<p class="text-muted">{{ t.text_no_backups }}</p>{% endif %}
+        </div>
+
+        <div class="tab-pane" id="tab-callbacks">
+          {% if callbacks %}
+          <table class="table table-striped"><thead><tr><th>{{ t.column_date }}</th><th>{{ t.column_name }}</th><th>{{ t.column_phone }}</th><th>{{ t.column_page }}</th></tr></thead><tbody>
+          {% for c in callbacks %}<tr><td>{{ c.date_added }}</td><td>{{ c.name }}</td><td><a href="tel:{{ c.phone }}">{{ c.phone }}</a></td><td><small>{{ c.page }}</small></td></tr>{% endfor %}
+          </tbody></table>
+          {% else %}<p class="text-muted">{{ t.text_no_callbacks }}</p>{% endif %}
+        </div>
+      </div>
+    </form>
+
+    <div class="panel panel-default" style="margin-top:20px">
+      <div class="panel-heading"><h3 class="panel-title">{{ t.text_upload }}</h3></div>
+      <div class="panel-body">
+        <form action="{{ upload }}" method="post" enctype="multipart/form-data" class="form-inline">
+          <input type="file" name="file" accept=".zip" class="form-control"> <button type="submit" class="btn btn-default">{{ t.button_upload }}</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+$('#nt-check').on('click', function () {
+  var b = $(this); b.prop('disabled', true); $('#nt-upd-msg').html('<p class="text-muted">{{ t.text_checking|e('js') }}</p>');
+  $.ajax({url: '{{ check_update|e('js') }}', dataType: 'json'}).done(function (j) {
+    if (j.error) { $('#nt-upd-msg').html('<div class="alert alert-danger"></div>').find('.alert').text(j.error); return; }
+    $('#nt-upd-msg').html('<div class="alert alert-info"></div>').find('.alert').text(j.message + (j.notes ? ' — ' + j.notes : ''));
+    if (j.newer) { $('#nt-update').show().find('span').text('{{ t.button_update|e('js') }} ' + j.version); }
+  }).fail(function () { $('#nt-upd-msg').html('<div class="alert alert-danger">{{ t.error_upd_network|e('js') }}</div>'); }).always(function () { b.prop('disabled', false); });
+});
+$('#nt-update').on('click', function () {
+  var b = $(this); b.prop('disabled', true); $('#nt-upd-msg').html('<p class="text-muted">{{ t.text_updating|e('js') }}</p>');
+  $.ajax({url: '{{ update|e('js') }}', type: 'post', dataType: 'json'}).done(function (j) {
+    if (j.error) { $('#nt-upd-msg').html('<div class="alert alert-danger"></div>').find('.alert').text(j.error); b.prop('disabled', false); return; }
+    $('#nt-upd-msg').html('<div class="alert alert-success"></div>').find('.alert').text(j.success); b.hide();
+    setTimeout(function () { location.reload(); }, 1500);
+  }).fail(function () { $('#nt-upd-msg').html('<div class="alert alert-danger">{{ t.error_upd_network|e('js') }}</div>'); b.prop('disabled', false); });
+});
+</script>
+{{ footer }}

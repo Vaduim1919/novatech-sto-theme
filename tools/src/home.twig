@@ -1,0 +1,101 @@
+{{ header }}
+<div class="nt-wrap nt-home">
+  <section class="nt-hero">
+    <aside class="nt-side" aria-label="{{ nt.t.text_catalog }}">
+      {% for c in nt_side %}
+      <a href="{{ c.href }}" class="nt-side-item">{% if c.thumb %}<img src="{{ c.thumb }}" alt="" loading="lazy">{% else %}<span class="nt-side-ph"></span>{% endif %}<span class="nt-side-txt"><b>{{ c.name }}</b>{% if c.sub %}<small>{{ c.sub }}</small>{% endif %}</span><i class="fa fa-angle-right"></i></a>
+      {% endfor %}
+    </aside>
+    <div class="nt-hero-main">
+      {% if nt_slides %}
+      <div class="nt-slider" id="nt-slider">
+        {% for s in nt_slides %}
+        <div class="nt-slide{{ loop.first ? ' active' : '' }}">
+          <div class="nt-slide-txt">
+            {% if s.tag %}<span class="nt-chip">{{ s.tag }}</span>{% endif %}
+            {% if loop.first %}<h1 class="nt-slide-title">{{ s.title }}</h1>{% else %}<p class="nt-slide-title">{{ s.title }}</p>{% endif %}
+            {% if s.text %}<p class="nt-slide-sub">{{ s.text }}</p>{% endif %}
+            <div class="nt-slide-btns">{% if s.button %}<a href="{{ s.link }}" class="nt-btn">{{ s.button }}</a>{% endif %}<a href="tel:{{ nt.phone_tel }}" class="nt-btn nt-btn-light">{{ nt.t.text_consult }}</a></div>
+          </div>
+          {% if s.image %}<div class="nt-slide-img"><img src="{{ s.image }}" alt="{{ s.title }}"{% if not loop.first %} loading="lazy"{% endif %}></div>{% endif %}
+        </div>
+        {% endfor %}
+        {% if nt_slides|length > 1 %}
+        <div class="nt-dots">{% for s in nt_slides %}<button type="button" aria-label="{{ nt.t.text_banner }} {{ loop.index }}" class="{{ loop.first ? 'active' : '' }}" onclick="ntSlide({{ loop.index0 }})"><span></span></button>{% endfor %}</div>
+        <div class="nt-arrows"><button type="button" aria-label="{{ nt.t.text_prev }}" onclick="ntSlide(-1, true)"><i class="fa fa-angle-left"></i></button><button type="button" aria-label="{{ nt.t.text_next }}" onclick="ntSlide(1, true)"><i class="fa fa-angle-right"></i></button></div>
+        {% endif %}
+      </div>
+      {% else %}
+      <div class="nt-slider"><div class="nt-slide active"><div class="nt-slide-txt"><h1 class="nt-slide-title">{{ nt_h1 }}</h1><div class="nt-slide-btns"><a href="tel:{{ nt.phone_tel }}" class="nt-btn">{{ nt.t.text_consult }}</a></div></div></div></div>
+      {% endif %}
+      <div class="nt-promo2">
+        <a href="{{ nt_promo1_link|default(nt.contact) }}" class="nt-promo"><span><b>{{ nt.t.promo1_title }}</b><small>{{ nt.t.promo1_text }}</small><em>{{ nt.t.promo1_link }} →</em></span></a>
+        <a href="{{ nt.contact }}" class="nt-promo"><span><b>{{ nt.t.promo2_title }}</b><small>{{ nt.t.promo2_text }}</small><em>{{ nt.t.promo2_link }} →</em></span></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="nt-perks" aria-label="{{ nt.t.text_perks }}">
+    <div class="nt-perk"><span class="nt-perk-ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.3 8 11 4.6-1.7 8-6 8-11V5l-8-3zM9 12l2 2 4-4"/></svg></span><span><b>{{ nt.t.perk1_t }}</b><small>{{ nt.t.perk1_d }}</small></span></div>
+    <div class="nt-perk"><span class="nt-perk-ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span><span><b>{{ nt.t.perk2_t }}</b><small>{{ nt.t.perk2_d }}</small></span></div>
+    <div class="nt-perk"><span class="nt-perk-ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg></span><span><b>{{ nt.t.perk3_t }}</b><small>{{ nt.t.perk3_d }}</small></span></div>
+    <div class="nt-perk"><span class="nt-perk-ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span><b>{{ nt.t.perk4_t }}</b><small>{{ nt.t.perk4_d }}</small></span></div>
+  </section>
+
+  {% if nt_tiles %}
+  <section class="nt-sec">
+    <div class="nt-sec-head"><h2>{{ nt.t.text_popular_cats }}</h2></div>
+    <div class="nt-tiles">
+      {% for t in nt_tiles %}<a href="{{ t.href }}" class="nt-tile">{% if t.thumb %}<img src="{{ t.thumb }}" alt="{{ t.name }}" loading="lazy">{% endif %}<span>{{ t.name }}</span></a>{% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  {% if nt_hits %}
+  <section class="nt-sec">
+    <div class="nt-sec-head"><h2>{{ nt.t.text_hits }}</h2><a href="{{ nt.special }}">{{ nt.t.text_specials }} →</a></div>
+    <div class="nt-grid">
+      {% for product in nt_hits %}
+      <!--NT:CARD-->
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  <section class="nt-cta">
+    <div class="nt-cta-txt">
+      <span class="nt-cta-tag">{{ nt.t.cta_tag }}</span>
+      <h2>{{ nt.t.cta_title }}</h2>
+      <p>{{ nt.t.cta_text }}</p>
+      <form class="nt-cta-form" onsubmit="return ntCallbackSend(this, '{{ nt.callback|e('js') }}')">
+        <label for="nt-cta-phone" class="sr-only">{{ nt.t.entry_phone }}</label>
+        <input id="nt-cta-phone" name="phone" type="tel" placeholder="+38 (0__) ___ __ __" required>
+        <button type="submit" class="nt-btn">{{ nt.t.cta_button }}</button>
+        <div class="nt-cb-msg" data-ok="{{ nt.t.text_callback_ok }}" data-err="{{ nt.t.error_phone }}"></div>
+      </form>
+      <span class="nt-cta-or">{{ nt.t.text_or_call }} <a href="tel:{{ nt.phone_tel }}">{{ nt.phone }}</a></span>
+    </div>
+    <div class="nt-cta-img">{% for s in nt_slides|slice(0, 3) %}{% if s.image %}<img src="{{ s.image }}" alt="" loading="lazy">{% endif %}{% endfor %}</div>
+  </section>
+
+  {% if nt_brands %}
+  <section class="nt-sec">
+    <div class="nt-sec-head"><h2>{{ nt.t.text_brands }}</h2><a href="{{ nt.brands }}">{{ nt.t.text_all_brands }} →</a></div>
+    <div class="nt-brands">{% for b in nt_brands %}<a href="{{ b.href }}" class="nt-brand" title="{{ b.name }}"><img src="{{ b.thumb }}" alt="{{ b.name }}" loading="lazy"></a>{% endfor %}</div>
+  </section>
+  {% endif %}
+
+  {% if nt_articles %}
+  <section class="nt-sec">
+    <div class="nt-sec-head"><h2>{{ nt.t.text_articles }}</h2></div>
+    <div class="nt-articles">{% for a in nt_articles %}<a href="{{ a.href }}" class="nt-article">{% if a.image %}<span class="nt-article-img"><img src="{{ a.image }}" alt="" loading="lazy"></span>{% endif %}<span class="nt-article-body"><b>{{ a.title }}</b><small>{{ a.text }}</small></span></a>{% endfor %}</div>
+  </section>
+  {% endif %}
+
+  {{ content_bottom }}
+
+  {% if nt_seo_text %}
+  <section class="nt-seo">{% if nt_slides %}<h2>{{ nt_h1 }}</h2>{% endif %}<div class="nt-seo-body">{{ nt_seo_text }}</div><button type="button" class="nt-link-btn" onclick="this.parentNode.classList.toggle('open')">{{ nt.t.text_read_more }}</button></section>
+  {% endif %}
+</div>
+{{ footer }}

@@ -1,0 +1,33 @@
+{{ header }}
+<div id="product-category" class="nt-wrap nt-page">
+  <ul class="breadcrumb nt-crumbs">{% for breadcrumb in breadcrumbs %}<li><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>{% endfor %}</ul>
+  <div class="nt-cols">{{ column_left }}
+    <div id="content" class="nt-content">{{ content_top }}
+      <h1 class="nt-h1">{{ heading_title }}</h1>
+      {% if categories %}
+      <div class="nt-subcats">{% for category in categories %}<a href="{{ category.href }}" class="nt-subcat">{% if category.thumb %}<img src="{{ category.thumb }}" alt="" loading="lazy">{% endif %}<span>{{ category.title|default(category.name) }}</span></a>{% endfor %}</div>
+      {% endif %}
+      {% if products %}
+      <div class="nt-toolbar">
+        <a href="{{ compare }}" id="compare-total" class="nt-compare-link">{{ text_compare }}</a>
+        <div class="nt-toolbar-sel">
+          <label for="input-sort">{{ text_sort }}</label>
+          <select id="input-sort" onchange="location = this.value;">{% for sorts in sorts %}<option value="{{ sorts.href }}"{% if sorts.value == '%s-%s'|format(sort, order) %} selected="selected"{% endif %}>{{ sorts.text }}</option>{% endfor %}</select>
+          <label for="input-limit">{{ text_limit }}</label>
+          <select id="input-limit" onchange="location = this.value;">{% for limits in limits %}<option value="{{ limits.href }}"{% if limits.value == limit %} selected="selected"{% endif %}>{{ limits.text }}</option>{% endfor %}</select>
+        </div>
+      </div>
+      <div class="nt-grid">{% for product in products %}<!--NT:CARD-->{% endfor %}</div>
+      <div class="nt-pager"><div>{{ pagination }}</div><div class="nt-results">{{ results }}</div></div>
+      {% endif %}
+      {% if not categories and not products %}
+      <p class="nt-empty">{{ text_empty }}</p>
+      <a href="{{ continue }}" class="nt-btn">{{ button_continue }}</a>
+      {% endif %}
+      {% if description and not (page is defined and page > 1) %}
+      <div class="nt-desc">{% if thumb %}<img src="{{ thumb }}" alt="{{ heading_title }}" class="nt-desc-img" loading="lazy">{% endif %}{{ description }}</div>
+      {% endif %}
+      {{ content_bottom }}</div>
+    {{ column_right }}</div>
+</div>
+{{ footer }}

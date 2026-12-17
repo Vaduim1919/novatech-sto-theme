@@ -1,0 +1,81 @@
+{{ header }}
+<div id="product-manufacturer" class="nt-wrap nt-page">
+  <ul class="breadcrumb">
+    {% for breadcrumb in breadcrumbs %}
+    <li><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+    {% endfor %}
+  </ul>
+  <div class="row">{{ column_left }}
+    {% if column_left and column_right %}
+    {% set class = 'col-sm-6' %}
+    {% elseif column_left or column_right %}
+    {% set class = 'col-sm-9' %}
+    {% else %}
+    {% set class = 'col-sm-12' %}
+    {% endif %}
+    <div id="content" class="{{ class }}">{{ content_top }}
+      <h1 class="nt-h1">{{ heading_title }}</h1>
+      {% if products %}
+      <div class="row">
+        
+        <div class="col-md-3 col-sm-6">
+          <div class="form-group"> <a href="{{ compare }}" id="compare-total" class="btn btn-link">{{ text_compare }}</a> </div>
+        </div>
+        <div class="col-md-4 col-xs-6">
+          <div class="form-group input-group input-group-sm">
+            <label class="input-group-addon" for="input-sort">{{ text_sort }}</label>
+            <select id="input-sort" class="form-control" onchange="location = this.value;">
+              {% for sorts in sorts %}
+              {% if sorts.value == '%s-%s'|format(sort, order) %}
+              <option value="{{ sorts.href }}" selected="selected">{{ sorts.text }}</option>
+              {% else %}
+              <option value="{{ sorts.href }}">{{ sorts.text }}</option>
+              {% endif %}
+              {% endfor %}            
+            </select>
+          </div>
+        </div>
+        <div class="col-md-3 col-xs-6">
+          <div class="form-group input-group input-group-sm">
+            <label class="input-group-addon" for="input-limit">{{ text_limit }}</label>
+            <select id="input-limit" class="form-control" onchange="location = this.value;">
+              {% for limits in limits %}
+              {% if limits.value == limit %}
+              <option value="{{ limits.href }}" selected="selected">{{ limits.text }}</option>
+              {% else %}
+              <option value="{{ limits.href }}">{{ limits.text }}</option>
+              {% endif %}
+              {% endfor %}            
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="nt-grid">{% for product in products %}<article class="nt-card">
+  {% if product.badge %}<span class="nt-badge nt-badge-{{ product.badge_class }}">{{ product.badge }}</span>{% endif %}
+  <div class="nt-card-acts">
+    <button type="button" aria-label="{{ nt.t.text_to_wishlist }}" title="{{ nt.t.text_to_wishlist }}" onclick="wishlist.add('{{ product.product_id }}');"><i class="fa fa-heart-o"></i></button>
+    <button type="button" aria-label="{{ nt.t.text_to_compare }}" title="{{ nt.t.text_to_compare }}" onclick="compare.add('{{ product.product_id }}');"><i class="fa fa-bar-chart"></i></button>
+  </div>
+  <a href="{{ product.href }}" class="nt-card-img"><img src="{{ product.thumb }}" alt="{{ product.name }}" title="{{ product.name }}" loading="lazy"></a>
+  <span class="nt-card-meta">{% if product.brand %}{{ product.brand }}{% endif %}{% if product.brand and product.model %} · {% endif %}{% if product.model %}{{ nt.t.text_code }} {{ product.model }}{% endif %}</span>
+  <a href="{{ product.href }}" class="nt-card-name">{{ product.name }}</a>
+  {% if product.stock %}<span class="nt-stock{{ product.in_stock ? '' : ' nt-stock-off' }}">{{ product.stock }}</span>{% endif %}
+  <div class="nt-card-foot">
+    {% if product.price %}<span class="nt-price">{% if product.special %}<span class="nt-price-new">{{ product.special }}</span><s>{{ product.price }}</s>{% else %}{{ product.price }}{% endif %}</span>{% else %}<span class="nt-price nt-price-ask">{{ nt.t.text_price_ask }}</span>{% endif %}
+    <button type="button" class="nt-btn nt-buy" onclick="cart.add('{{ product.product_id }}', '{{ product.minimum }}');"><i class="fa fa-shopping-cart"></i> {{ nt.t.button_buy }}</button>
+  </div>
+</article>{% endfor %}</div>
+      <div class="row">
+        <div class="col-sm-6 text-left">{{ pagination }}</div>
+        <div class="col-sm-6 text-right">{{ results }}</div>
+      </div>
+      {% else %}
+      <p>{{ text_empty }}</p>
+      <div class="buttons">
+        <div class="pull-right"><a href="{{ continue }}" class="btn btn-primary">{{ button_continue }}</a></div>
+      </div>
+      {% endif %}
+      {{ content_bottom }}</div>
+    {{ column_right }}</div>
+</div>
+{{ footer }}

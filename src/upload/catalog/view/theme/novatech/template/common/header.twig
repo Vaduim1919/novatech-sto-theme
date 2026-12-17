@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html dir="{{ direction }}" lang="{{ nt.lang == 'ru-ru' ? 'ru' : 'uk' }}">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<title>{{ title }}</title>
+<base href="{{ base }}" />
+{% if description %}<meta name="description" content="{{ description }}" />
+{% endif %}{% if keywords %}<meta name="keywords" content="{{ keywords }}" />
+{% endif %}
+{% for alt in nt_alternates %}<link rel="alternate" hreflang="{{ alt.hreflang }}" href="{{ alt.href }}" />
+{% endfor %}
+<meta property="og:title" content="{{ title }}" />
+{% if description %}<meta property="og:description" content="{{ description }}" />{% endif %}
+<meta property="og:site_name" content="{{ name }}" />
+<script src="{{ nt_jquery }}"></script>
+<link href="catalog/view/javascript/bootstrap/css/bootstrap.min.css" rel="stylesheet" media="screen" />
+<script src="catalog/view/javascript/bootstrap/js/bootstrap.min.js"></script>
+<link href="catalog/view/javascript/font-awesome/css/font-awesome.min.css" rel="stylesheet" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="{{ nt.path }}stylesheet/stylesheet.css?v={{ nt.version }}" rel="stylesheet">
+{% for style in styles %}<link href="{{ style.href }}" type="text/css" rel="{{ style.rel }}" media="{{ style.media }}" />
+{% endfor %}
+{% for script in scripts %}<script src="{{ script }}"></script>
+{% endfor %}
+<script src="catalog/view/javascript/common.js"></script>
+<script src="{{ nt.path }}js/nt.js?v={{ nt.version }}"></script>
+{% for link in links %}<link href="{{ link.href }}" rel="{{ link.rel }}" />
+{% endfor %}
+{% for analytic in analytics %}{{ analytic }}
+{% endfor %}
+{{ nt_head_code }}
+</head>
+<body class="nt-route-{{ nt_route|replace({'/': '-'}) }}">
+<div class="nt-topbar">
+  <div class="nt-wrap nt-topbar-in">
+    <nav class="nt-toplinks" aria-label="{{ nt.t.text_info_menu }}">
+      <a href="{{ nt.contact }}">{{ nt.t.text_contacts }}</a>
+      {% for i in informations|default([]) %}<a href="{{ i.href }}">{{ i.title }}</a>{% endfor %}
+    </nav>
+    <div class="nt-topbar-right">
+      {% if nt.hours %}<span class="nt-hours">{{ nt.hours }}</span>{% endif %}
+      {% if nt_alternates %}
+      <span class="nt-lang">{% for code, alt in nt_alternates %}{% if not loop.first %}<span class="nt-sep">|</span>{% endif %}<a href="{{ alt.href }}" class="{{ alt.active ? 'active' : '' }}" hreflang="{{ alt.hreflang }}">{{ alt.hreflang == 'uk' ? 'UA' : 'RU' }}</a>{% endfor %}</span>
+      {% endif %}
+    </div>
+  </div>
+</div>
+<header class="nt-header">
+  <div class="nt-wrap nt-header-in">
+    <button type="button" class="nt-burger" aria-label="{{ nt.t.text_menu }}" onclick="ntDrawer(true)"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+    <a href="{{ home }}" class="nt-logo" aria-label="{{ name }}">
+      <span class="nt-logo-mark"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span>
+      <span class="nt-logo-text"><b>NOVATECH<i>-STO</i></b><small>{{ nt.t.text_tagline }}</small></span>
+    </a>
+    <div class="nt-catalog-wrap">
+      <button type="button" class="nt-catalog-btn" onclick="ntCatalog()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>{{ nt.t.text_catalog }}</button>
+      <div class="nt-mega" id="nt-mega">
+        <ul class="nt-mega-list">
+          {% for c in nt_menu %}
+          <li class="{{ loop.first ? 'active' : '' }}" data-i="{{ loop.index0 }}"><a href="{{ c.href }}">{% if c.thumb %}<img src="{{ c.thumb }}" alt="" loading="lazy">{% endif %}<span>{{ c.name }}</span></a></li>
+          {% endfor %}
+        </ul>
+        <div class="nt-mega-panels">
+          {% for c in nt_menu %}
+          <div class="nt-mega-panel{{ loop.first ? ' active' : '' }}" data-i="{{ loop.index0 }}">
+            <a class="nt-mega-title" href="{{ c.href }}">{{ c.name }} →</a>
+            <div class="nt-mega-cols">{% for ch in c.children %}<a href="{{ ch.href }}">{{ ch.name }}</a>{% endfor %}</div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+    <div class="nt-search-wrap">{{ search }}</div>
+    <div class="nt-phone">
+      <span class="nt-phone-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg></span>
+      <span class="nt-phone-txt"><a href="tel:{{ nt.phone_tel }}">{{ nt.phone }}</a><button type="button" class="nt-link-btn" onclick="ntCallback()">{{ nt.t.text_callback }}</button></span>
+    </div>
+    <nav class="nt-icons" aria-label="{{ nt.t.text_account_cart }}">
+      <a href="{{ nt.compare }}" class="nt-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 20V10M12 20V4M6 20v-6"/></svg><span>{{ nt.t.text_compare }}</span></a>
+      <a href="{{ wishlist }}" id="wishlist-total" class="nt-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-4.4-9.3-9A5 5 0 0 1 12 6a5 5 0 0 1 9.3 6C19 16.6 12 21 12 21z"/></svg><span>{{ nt.t.text_wishlist }}</span></a>
+      <a href="{{ logged ? account : login }}" class="nt-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>{{ logged ? nt.t.text_account : nt.t.text_login }}</span></a>
+      <div class="nt-cart-wrap">{{ cart }}<span class="nt-cart-count" id="nt-cart-count">{{ nt_cart_count }}</span></div>
+    </nav>
+  </div>
+</header>
+
+<div id="nt-drawer-overlay" onclick="ntDrawer(false)"></div>
+<aside id="nt-drawer" aria-label="{{ nt.t.text_menu }}">
+  <div class="nt-drawer-head"><b>{{ nt.t.text_catalog }}</b><button type="button" aria-label="{{ nt.t.text_close }}" onclick="ntDrawer(false)">×</button></div>
+  <ul class="nt-drawer-list">
+    {% for c in nt_menu %}
+    <li>{% if c.children %}<button type="button" class="nt-acc-btn" onclick="this.parentNode.classList.toggle('open')">{{ c.name }}<i class="fa fa-angle-down"></i></button><div class="nt-acc-body"><a href="{{ c.href }}"><b>{{ nt.t.text_all }} {{ c.name|lower }}</b></a>{% for ch in c.children %}<a href="{{ ch.href }}">{{ ch.name }}</a>{% endfor %}</div>{% else %}<a href="{{ c.href }}">{{ c.name }}</a>{% endif %}</li>
+    {% endfor %}
+  </ul>
+  <div class="nt-drawer-links">
+    <a href="{{ logged ? account : login }}">{{ logged ? nt.t.text_account : nt.t.text_login }}</a>
+    <a href="{{ nt.contact }}">{{ nt.t.text_contacts }}</a>
+    {% for i in informations|default([]) %}<a href="{{ i.href }}">{{ i.title }}</a>{% endfor %}
+    <a href="tel:{{ nt.phone_tel }}" class="nt-drawer-phone">{{ nt.phone }}</a>
+    {% if nt_alternates %}<span class="nt-lang">{% for code, alt in nt_alternates %}<a href="{{ alt.href }}" class="{{ alt.active ? 'active' : '' }}">{{ alt.hreflang == 'uk' ? 'Українська' : 'Русский' }}</a>{% endfor %}</span>{% endif %}
+  </div>
+</aside>
+<main class="nt-main">
