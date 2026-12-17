@@ -8,7 +8,6 @@ Options -Indexes
 </FilesMatch>
 
 RewriteEngine On
-RewriteBase /
 
 # www -> без www, http -> https (тільки для основного домену)
 RewriteCond %{HTTP_HOST} ^www\.novatech-sto\.com\.ua$ [NC]

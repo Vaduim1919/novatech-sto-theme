@@ -27,17 +27,35 @@ function db() {
 
 $action = isset($_GET['a']) ? $_GET['a'] : '';
 
-if ($configured && $action !== 'images' && $action !== 'finish') {
+if ($configured && !in_array($action, array('images', 'imglink', 'finish'))) {
 	echo '<p style="font:16px sans-serif;padding:30px">Сайт уже налаштований. Видаліть файл <b>nt-install.php</b>.</p>';
 	exit;
 }
 
+function old_db() {
+	$f = dirname(__DIR__) . '/config.php';
+	if (!is_file($f)) return null;
+	$src = file_get_contents($f);
+	$r = array();
+	foreach (array('DB_HOSTNAME' => 'host', 'DB_USERNAME' => 'user', 'DB_PASSWORD' => 'pass', 'DB_DATABASE' => 'name', 'DB_PORT' => 'port', 'DB_PREFIX' => 'prefix') as $k => $v) {
+		if (preg_match("/define\\(\\s*'" . $k . "'\\s*,\\s*'((?:[^'\\\\]|\\\\.)*)'\\s*\\)/", $src, $m)) $r[$v] = stripslashes($m[1]);
+	}
+	return (isset($r['host'], $r['user'], $r['name'])) ? $r : null;
+}
+
 /* крок 1: перевірка доступу до бази */
 if ($action === 'connect' && $_SERVER['REQUEST_METHOD'] === 'POST') {
-	$_SESSION['nt_db'] = array(
-		'host' => trim($_POST['host']), 'port' => (int)($_POST['port'] ?: 3306), 'user' => trim($_POST['user']),
-		'pass' => (string)$_POST['pass'], 'name' => trim($_POST['name'])
-	);
+	if (!empty($_POST['use_old'])) {
+		$o = old_db();
+		if (!$o) out(array('error' => 'Не знайдено config.php старого сайту в папці вище.'));
+		if (isset($o['prefix']) && $o['prefix'] == 'oc_') out(array('error' => 'Старий сайт уже використовує префікс oc_ — потрібна окрема база.'));
+		$_SESSION['nt_db'] = array('host' => $o['host'], 'port' => isset($o['port']) ? (int)$o['port'] : 3306, 'user' => $o['user'], 'pass' => isset($o['pass']) ? $o['pass'] : '', 'name' => $o['name']);
+	} else {
+		$_SESSION['nt_db'] = array(
+			'host' => trim($_POST['host']), 'port' => (int)($_POST['port'] ?: 3306), 'user' => trim($_POST['user']),
+			'pass' => (string)$_POST['pass'], 'name' => trim($_POST['name'])
+		);
+	}
 	$_SESSION['nt_url'] = rtrim(trim($_POST['url']), '/') . '/';
 	$_SESSION['nt_offset'] = 0;
 	$m = db();
@@ -81,12 +99,16 @@ if ($action === 'config') {
 		. "\$nt_host = (isset(\$_SERVER['HTTP_HOST']) && in_array(strtolower(\$_SERVER['HTTP_HOST']), \$nt_hosts)) ? strtolower(\$_SERVER['HTTP_HOST']) : " . $export($host) . ";\n"
 		. "if (\$nt_host == 'www.novatech-sto.com.ua') \$nt_host = 'novatech-sto.com.ua';\n"
 		. "\$nt_https = \$nt_host == 'novatech-sto.com.ua' || (!empty(\$_SERVER['HTTPS']) && \$_SERVER['HTTPS'] != 'off') || (isset(\$_SERVER['HTTP_X_FORWARDED_PROTO']) && \$_SERVER['HTTP_X_FORWARDED_PROTO'] == 'https');\n"
-		. "\$nt_base = (\$nt_https ? 'https://' : 'http://') . \$nt_host . '/';\n";
+		. "\$nt_dir = isset(\$_SERVER['SCRIPT_NAME']) ? str_replace('\\\\', '/', dirname(\$_SERVER['SCRIPT_NAME'])) : '/';\n"
+		. "if (basename(__DIR__) == 'admin') \$nt_dir = dirname(\$nt_dir);\n"
+		. "\$nt_dir = rtrim(\$nt_dir, '/') . '/';\n"
+		. "if (\$nt_dir != '/' && !headers_sent()) header('X-Robots-Tag: noindex, nofollow'); // тестова копія в підпапці не індексується\n"
+		. "\$nt_base = (\$nt_https ? 'https://' : 'http://') . \$nt_host . \$nt_dir;\n";
 	$db = "define('DB_DRIVER', 'mysqli');\ndefine('DB_HOSTNAME', " . $export($c['host']) . ");\ndefine('DB_USERNAME', " . $export($c['user']) . ");\ndefine('DB_PASSWORD', " . $export($c['pass']) . ");\ndefine('DB_DATABASE', " . $export($c['name']) . ");\ndefine('DB_PORT', " . $export((string)$c['port']) . ");\ndefine('DB_PREFIX', 'oc_');\n";
 
 	$cat = "<?php\n" . $common
 		. "define('HTTP_SERVER', \$nt_base);\ndefine('HTTPS_SERVER', \$nt_base);\n"
-		. "define('DIR_APPLICATION', __DIR__ . '/catalog/');\ndefine('DIR_SYSTEM', __DIR__ . '/system/');\ndefine('DIR_IMAGE', __DIR__ . '/image/');\n"
+		. "define('DIR_APPLICATION', __DIR__ . '/catalog/');\ndefine('DIR_SYSTEM', __DIR__ . '/system/');\ndefine('DIR_IMAGE', str_replace('\\\\', '/', realpath(__DIR__ . '/image') ?: __DIR__ . '/image') . '/');\n"
 		. "define('DIR_STORAGE', DIR_SYSTEM . 'storage/');\ndefine('DIR_LANGUAGE', DIR_APPLICATION . 'language/');\ndefine('DIR_TEMPLATE', DIR_APPLICATION . 'view/theme/');\n"
 		. "define('DIR_CONFIG', DIR_SYSTEM . 'config/');\ndefine('DIR_CACHE', DIR_STORAGE . 'cache/');\ndefine('DIR_DOWNLOAD', DIR_STORAGE . 'download/');\n"
 		. "define('DIR_LOGS', DIR_STORAGE . 'logs/');\ndefine('DIR_MODIFICATION', DIR_STORAGE . 'modification/');\ndefine('DIR_SESSION', DIR_STORAGE . 'session/');\ndefine('DIR_UPLOAD', DIR_STORAGE . 'upload/');\n"
@@ -95,7 +117,7 @@ if ($action === 'config') {
 	$adm = "<?php\n" . $common
 		. "define('HTTP_SERVER', \$nt_base . 'admin/');\ndefine('HTTPS_SERVER', \$nt_base . 'admin/');\n"
 		. "define('HTTP_CATALOG', \$nt_base);\ndefine('HTTPS_CATALOG', \$nt_base);\n"
-		. "define('DIR_APPLICATION', __DIR__ . '/');\ndefine('DIR_SYSTEM', dirname(__DIR__) . '/system/');\ndefine('DIR_IMAGE', dirname(__DIR__) . '/image/');\n"
+		. "define('DIR_APPLICATION', __DIR__ . '/');\ndefine('DIR_SYSTEM', dirname(__DIR__) . '/system/');\ndefine('DIR_IMAGE', str_replace('\\\\', '/', realpath(dirname(__DIR__) . '/image') ?: dirname(__DIR__) . '/image') . '/');\n"
 		. "define('DIR_STORAGE', DIR_SYSTEM . 'storage/');\ndefine('DIR_CATALOG', dirname(__DIR__) . '/catalog/');\ndefine('DIR_LANGUAGE', DIR_APPLICATION . 'language/');\n"
 		. "define('DIR_TEMPLATE', DIR_APPLICATION . 'view/template/');\ndefine('DIR_CONFIG', DIR_SYSTEM . 'config/');\ndefine('DIR_CACHE', DIR_STORAGE . 'cache/');\n"
 		. "define('DIR_DOWNLOAD', DIR_STORAGE . 'download/');\ndefine('DIR_LOGS', DIR_STORAGE . 'logs/');\ndefine('DIR_MODIFICATION', DIR_STORAGE . 'modification/');\n"
@@ -104,6 +126,22 @@ if ($action === 'config') {
 
 	if (!@file_put_contents($root . 'config.php', $cat) || !@file_put_contents($root . 'admin/config.php', $adm)) {
 		out(array('error' => 'Немає прав на запис config.php — дайте папці сайту права 755.'));
+	}
+	out(array('ok' => true));
+}
+
+/* крок 4а: посилання на картинки старого сайту (миттєво) */
+if ($action === 'imglink') {
+	if (empty($_SESSION['nt_db'])) out(array('error' => 'Сесія завершилась — відкрийте установник заново.'));
+	$old = dirname(__DIR__) . '/image';
+	if (!is_dir($old . '/catalog')) out(array('error' => 'Не знайдено папку image старого сайту.'));
+	if (!is_link($root . 'image')) {
+		if (is_dir($root . 'image')) {
+			// службові картинки пакета переносимо в стару папку, якщо їх там немає
+			foreach (array('no_image.png', 'placeholder.png', 'profile.png') as $f) if (!is_file($old . '/' . $f) && is_file($root . 'image/' . $f)) @copy($root . 'image/' . $f, $old . '/' . $f);
+			if (!@rename($root . 'image', $root . 'image_pkg')) out(array('error' => 'Не вдалося перейменувати папку image.'));
+		}
+		if (!@symlink($old, $root . 'image')) { @rename($root . 'image_pkg', $root . 'image'); out(array('error' => 'Хостинг не дозволяє посилання — скористайтеся копіюванням.')); }
 	}
 	out(array('ok' => true));
 }
@@ -151,7 +189,7 @@ if ($action === 'finish') {
 }
 
 $guess_src = realpath($root . '../www/image') ?: '';
-$guess_url = 'https://' . (isset($_SERVER['HTTP_HOST']) ? $_SERVER['HTTP_HOST'] : 'novatech-sto.com.ua') . '/';
+$guess_url = 'https://' . (isset($_SERVER['HTTP_HOST']) ? $_SERVER['HTTP_HOST'] : 'novatech-sto.com.ua') . rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'])), '/') . '/';
 ?><!DOCTYPE html>
 <html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Установка Novatech-STO на OpenCart 3</title>
 <meta name="robots" content="noindex">
@@ -169,11 +207,16 @@ button:disabled{opacity:.5}.muted{color:#5b6573;font-size:13px}.err{color:#b91c1
 <p class="muted">Дані бази вводяться тут, на вашому сайті, і нікуди не передаються.</p>
 
 <div class="step on" id="s1">
+<?php $o = old_db(); if ($o) { ?>
+<label style="font-weight:400"><input type="checkbox" id="use_old" checked style="width:auto;height:auto"> Використати базу старого сайту (<?php echo h($o['name']); ?>). Нові таблиці з префіксом <b>oc_</b>, старі (<b><?php echo h(isset($o['prefix']) ? $o['prefix'] : ''); ?></b>) не змінюються.</label>
+<?php } ?>
+<div id="dbf"<?php if ($o) echo ' style="display:none"'; ?>>
 <label>Сервер бази (хост)</label><input id="host" value="novate01.mysql.ukraine.com.ua">
 <label>Порт</label><input id="port" value="3306">
 <label>Назва бази (нова, порожня)</label><input id="name">
 <label>Користувач бази</label><input id="user">
 <label>Пароль бази</label><input id="pass" type="password" autocomplete="off">
+</div>
 <label>Адреса цього сайту</label><input id="url" value="<?php echo h($guess_url); ?>">
 <button id="go">Почати установку</button>
 <div id="m1"></div>
@@ -187,7 +230,8 @@ button:disabled{opacity:.5}.muted{color:#5b6573;font-size:13px}.err{color:#b91c1
 <p class="ok">База імпортована, налаштування записані.</p>
 <label>Папка з картинками старого сайту</label><input id="src" value="<?php echo h($guess_src); ?>">
 <p class="muted">Зазвичай це /home/novate01/novatech-sto.com.ua/www/image</p>
-<button id="img">Скопіювати картинки</button> <span id="imgs" class="muted"></span>
+<button id="lnk">Підключити картинки старого сайту (миттєво)</button>
+<button id="img" style="background:#1c2430">Скопіювати картинки</button> <span id="imgs" class="muted"></span>
 <div class="bar"><i id="ibar"></i></div><div id="m3"></div>
 </div>
 
@@ -203,7 +247,7 @@ function err(box,t){$(box).innerHTML='<p class="err"></p>';$(box).firstChild.tex
 function show(n){document.querySelectorAll('.step').forEach(function(s){s.classList.remove('on')});$('s'+n).classList.add('on')}
 $('go').onclick=function(){
   this.disabled=true;
-  post('connect',{host:$('host').value,port:$('port').value,name:$('name').value,user:$('user').value,pass:$('pass').value,url:$('url').value}).then(function(j){
+  post('connect',{use_old:($('use_old')&&$('use_old').checked)?1:'',host:$('host').value,port:$('port').value,name:$('name').value,user:$('user').value,pass:$('pass').value,url:$('url').value}).then(function(j){
     if(j.error){err('m1',j.error);$('go').disabled=false;return}
     show(2);step();
   })
@@ -214,6 +258,8 @@ function step(){post('import',{}).then(function(j){
   if(j.done){post('config',{}).then(function(c){if(c.error){err('m2',c.error);return}show(3)})}else step();
 }).catch(function(){setTimeout(step,2000)})}
 $('img').onclick=function(){this.disabled=true;copy()};
+$('lnk').onclick=function(){this.disabled=true;post('imglink',{}).then(function(j){if(j.error){err('m3',j.error);$('lnk').disabled=false;return}post('finish',{}).then(function(){show(4)})}).catch(function(){err('m3','Помилка зв\'язку — оновіть сторінку');$('lnk').disabled=false})};
+if($('use_old'))$('use_old').onchange=function(){$('dbf').style.display=this.checked?'none':''};
 function copy(){post('images',{src:$('src').value}).then(function(j){
   if(j.error){err('m3',j.error);$('img').disabled=false;return}
   $('imgs').textContent=j.copied+' з '+j.total;$('ibar').style.width=(j.total?Math.round(j.copied/j.total*100):100)+'%';
