@@ -1,0 +1,36 @@
+# Novatech-STO на OpenCart 3 (SEO-адреси як на старому сайті)
+AddDefaultCharset UTF-8
+Options +SymLinksIfOwnerMatch
+Options -Indexes
+
+<FilesMatch "(?i)((\.tpl|\.twig|\.ini|\.log|(?<!robots)\.txt|\.sql))">
+ Require all denied
+</FilesMatch>
+
+RewriteEngine On
+RewriteBase /
+
+# www -> без www, http -> https (тільки для основного домену)
+RewriteCond %{HTTP_HOST} ^www\.novatech-sto\.com\.ua$ [NC]
+RewriteRule ^(.*)$ https://novatech-sto.com.ua/$1 [R=301,L]
+RewriteCond %{HTTP_HOST} ^novatech-sto\.com\.ua$ [NC]
+RewriteCond %{HTTPS} off
+RewriteCond %{HTTP:X-Forwarded-Proto} !https
+RewriteRule ^(.*)$ https://novatech-sto.com.ua/$1 [R=301,L]
+
+RewriteRule ^sitemap\.xml$ index.php?route=extension/module/nt_seo/sitemap [L]
+RewriteRule ^download/(.*) index.php?route=error/not_found [L]
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_URI} !.*\.(ico|gif|jpg|jpeg|png|webp|js|css|svg|woff2?)$
+RewriteRule ^([^?]*) index.php?_route_=$1 [L,QSA]
+
+<IfModule mod_expires.c>
+ExpiresActive On
+ExpiresByType image/jpeg "access plus 1 year"
+ExpiresByType image/png "access plus 1 year"
+ExpiresByType image/webp "access plus 1 year"
+ExpiresByType image/svg+xml "access plus 1 year"
+ExpiresByType text/css "access plus 1 month"
+ExpiresByType application/javascript "access plus 1 month"
+</IfModule>
