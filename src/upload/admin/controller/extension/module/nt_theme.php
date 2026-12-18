@@ -166,6 +166,21 @@ class ControllerExtensionModuleNtTheme extends Controller {
 		if (!$this->model_setting_event->getEventByCode('nt_theme')) {
 			$this->model_setting_event->addEvent('nt_theme', 'catalog/view/*/before', 'extension/module/nt_theme/view', 1, 501);
 		}
+		if (!$this->model_setting_event->getEventByCode('nt_theme_security')) {
+			$this->model_setting_event->addEvent('nt_theme_security', 'admin/controller/common/security/before', 'extension/module/nt_theme/security', 1, 0);
+		}
+	}
+
+	/**
+	 * Вимикає вікно «перенесіть storage» на дашборді: на хостингу з open_basedir перенести її неможливо,
+	 * а перевірка батьківських папок дає Warning. Папка system/ закрита .htaccess (403).
+	 * Непорожній результат події підміняє вивід контролера common/security.
+	 */
+	public function security(&$route = '', &$args = array()) {
+		if (is_file(DIR_SYSTEM . '.htaccess') || is_file(DIR_STORAGE . '.htaccess')) {
+			return ' ';
+		}
+		return null;
 	}
 
 	/* ---------------- оновлення з GitHub ---------------- */
@@ -259,7 +274,8 @@ class ControllerExtensionModuleNtTheme extends Controller {
 		$this->load->model('setting/setting');
 		$this->load->model('setting/event');
 		$this->model_setting_event->deleteEventByCode('nt_theme');
-		$this->model_setting_event->addEvent('nt_theme', 'catalog/view/*/before', 'extension/module/nt_theme/view', 1, 501);
+		$this->model_setting_event->deleteEventByCode('nt_theme_security');
+		$this->ensureEvents();
 
 		$this->model_setting_setting->editSetting('module_nt_theme', array(
 			'module_nt_theme_status'   => 1,
@@ -282,6 +298,7 @@ class ControllerExtensionModuleNtTheme extends Controller {
 	public function uninstall() {
 		$this->load->model('setting/event');
 		$this->model_setting_event->deleteEventByCode('nt_theme');
+		$this->model_setting_event->deleteEventByCode('nt_theme_security');
 		if ($this->currentDirectory() == self::DIRECTORY) {
 			$this->doRestore();
 		}
